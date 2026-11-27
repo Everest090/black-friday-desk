@@ -2,3 +2,7 @@ out/
 node_modules/
 .DS_Store
 transcripts.tar.gz
+
+# pasted system prompt and its dry-run twin
+.kitlab/superbot-system-prompt.md
+.kitlab/.dry-run-prompt.md
