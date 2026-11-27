@@ -1,106 +1,173 @@
-// The board. Each deal carries the store, the sale price and the usual price in USD, the retailer link,
-// where the price was read, and when.
-//
-// Every price below was re-read from the retailer's own listing on 27 November 2026, around 17:35 UTC.
-// Four deals held within five cents of the roundup; AirPods moved $30, Beats $50 and Kate Spade $3; the
-// LEGO advent calendar had risen above its usual price and was dropped rather than repriced. A deal stays
-// on the board only while the retailer shows the sale price.
+// The board's reads. Every price here was seen on the retailer's own search page
+// at the time in `readAt`, and every `seen` line says where on that page it sat.
+// Money is held in whole cents so the arithmetic never drifts.
 
-const SEEN = '2026-11-27T17:35:00Z';
+export const EDITION = 'Black Friday 2026';
 
-export const deals = [
+/** When the whole board was last walked end to end. */
+export const boardReadAt = '2026-11-27T17:35:00Z';
+
+/**
+ * One record per product. `sale` and `usual` are cents; `link` opens the
+ * retailer's search page, never a tracked product or affiliate URL.
+ */
+export const reads = [
   {
     id: 'airpods-pro-3',
-    title: 'Apple AirPods Pro 3',
-    store: 'Amazon',
+    product: 'Apple AirPods Pro 3',
     category: 'Audio',
-    price: 179,
-    was: 249,
-    url: 'https://www.amazon.com/s?k=Apple+AirPods+Pro+3',
-    checked: SEEN,
-    source: 'Amazon.com search results, read directly',
-    note: 'Seventy dollars under Apple’s list price, and the model that replaced the Pro 2 this autumn.',
-    tags: ['headphones', 'apple', 'noise cancelling'],
+    store: 'Amazon',
+    sale: 17900,
+    usual: 24900,
+    link: 'https://www.amazon.com/s?k=Apple+AirPods+Pro+3',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Amazon search results for “Apple AirPods Pro 3”, price under the first result',
+    note: 'The thinnest cut on this board. Amazon runs several sellers under one listing, so read the seller name before you check out.',
   },
   {
     id: 'ring-doorbell-2k',
-    title: 'Ring Battery Doorbell 2K',
-    store: 'Amazon',
+    product: 'Ring Battery Doorbell 2K',
     category: 'Smart home',
-    price: 39.99,
-    was: 99.99,
-    url: 'https://www.amazon.com/s?k=Ring+Battery+Doorbell+2K',
-    checked: SEEN,
-    source: 'Amazon.com search results, read directly',
-    note: 'Sixty percent off the 2K model, still flagged as a Black Friday deal. Battery means no doorbell wiring.',
-    tags: ['doorbell', 'security', 'ring'],
+    store: 'Amazon',
+    sale: 3999,
+    usual: 9999,
+    link: 'https://www.amazon.com/s?k=Ring+Battery+Doorbell+2K',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Amazon search results for “Ring Battery Doorbell 2K”, price under the first result',
+    note: 'A 60% cut on a current doorbell, and the cheapest smart-home item here. Ring wants its own app and a subscription for recordings.',
   },
   {
     id: 'dyson-v9',
-    title: 'Dyson V9 cordless stick vacuum',
-    store: 'Walmart',
+    product: 'Dyson V9 cordless stick vacuum',
     category: 'Home',
-    price: 269.95,
-    was: 599.99,
-    url: 'https://www.walmart.com/search?q=Dyson+V9',
-    checked: SEEN,
-    source: 'Walmart.com search results, read directly',
-    note: 'The steepest absolute saving on the board: $330 off the Motorbar model, still a Black Friday price.',
-    tags: ['vacuum', 'dyson', 'cleaning'],
+    store: 'Walmart',
+    sale: 26995,
+    usual: 59999,
+    link: 'https://www.walmart.com/search?q=Dyson+V9',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Walmart search results for “Dyson V9”, price on the cordless stick listing',
+    note: 'The largest cash saving here at $330.04. Walmart sells this through both its own stock and marketplace sellers, so check who ships it.',
   },
   {
     id: 'crock-pot-7qt',
-    title: 'Crock-Pot 7-quart slow cooker',
-    store: 'Walmart',
+    product: 'Crock-Pot 7-quart slow cooker',
     category: 'Kitchen',
-    price: 31.98,
-    was: 79.99,
-    url: 'https://www.walmart.com/search?q=Crock-Pot+7+quart+slow+cooker',
-    checked: SEEN,
-    source: 'Walmart.com search results, read directly',
-    note: 'A 7-quart manual slow cooker for $32, still on a rollback from $79.99.',
-    tags: ['slow cooker', 'cooking'],
+    store: 'Walmart',
+    sale: 3198,
+    usual: 7999,
+    link: 'https://www.walmart.com/search?q=Crock-Pot+7+quart+slow+cooker',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Walmart search results for “Crock-Pot 7 quart slow cooker”, price on the 7-quart listing',
+    note: 'The lowest price on the board and 60% off. Seven quarts feeds a family and the pot goes in the dishwasher.',
   },
   {
     id: 'ninja-flip',
-    title: 'Ninja Flip toaster oven and air fryer',
-    store: 'Amazon',
+    product: 'Ninja Flip toaster oven and air fryer',
     category: 'Kitchen',
-    price: 139.95,
-    was: 249.99,
-    url: 'https://www.amazon.com/s?k=Ninja+Flip+Toaster+Oven+Air+Fryer',
-    checked: SEEN,
-    source: 'Amazon.com search results, read directly',
-    note: 'Flips up against the wall, so it earns counter space back. Forty-four percent off list.',
-    tags: ['air fryer', 'oven', 'ninja'],
+    store: 'Amazon',
+    sale: 13995,
+    usual: 24999,
+    link: 'https://www.amazon.com/s?k=Ninja+Flip+Toaster+Oven+Air+Fryer',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Amazon search results for “Ninja Flip Toaster Oven Air Fryer”, price under the first result',
+    note: 'A toaster oven and an air fryer in one box, 44% off. It flips up against the wall, which is the reason to pick it over a plain air fryer.',
   },
   {
     id: 'beats-solo-4',
-    title: 'Beats Solo 4 on-ear headphones',
-    store: 'Best Buy',
+    product: 'Beats Solo 4 on-ear headphones',
     category: 'Audio',
-    price: 149.99,
-    was: 199.99,
-    url: 'https://www.bestbuy.com/site/searchpage.jsp?st=Beats+Solo+4',
-    checked: SEEN,
-    source: 'Best Buy search results, read directly',
-    note: 'Twenty-five percent off, not the half price it was two days ago. Works wired or wireless without a dongle.',
-    tags: ['headphones', 'beats'],
+    store: 'Best Buy',
+    sale: 14999,
+    usual: 19999,
+    link: 'https://www.bestbuy.com/site/searchpage.jsp?st=Beats+Solo+4',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Best Buy search results for “Beats Solo 4”, price on the on-ear listing',
+    note: 'The smallest percentage cut here at 25%, though it is still $50 off. Best Buy sometimes price-matches at the register, which is worth asking for.',
   },
   {
     id: 'kate-spade-lucy',
-    title: 'Kate Spade Lucy wristlet',
-    store: 'Kate Spade Outlet',
+    product: 'Kate Spade Lucy wristlet',
     category: 'Fashion',
-    price: 29,
-    was: 139,
-    url: 'https://www.katespadeoutlet.com/search?q=Lucy+wristlet',
-    checked: SEEN,
-    source: 'Kate Spade Outlet search results, read directly',
-    note: 'Seventy-nine percent off the $139 comparable value, with an extra 10% if the outlet promo is still on.',
-    tags: ['bag', 'wristlet', 'gift'],
+    store: 'Kate Spade Outlet',
+    sale: 2900,
+    usual: 13900,
+    link: 'https://www.katespadeoutlet.com/search?q=Lucy+wristlet',
+    readAt: '2026-11-27T17:35:00Z',
+    seen: 'Kate Spade Outlet search results for “Lucy wristlet”, price on the first wristlet result',
+    note: 'The deepest cut here at 79%. Outlet colours come and go, so the one you see may not be the one left in stock.',
   },
 ];
 
-export const categories = [...new Set(deals.map((d) => d.category))].sort();
-export const stores = [...new Set(deals.map((d) => d.store))].sort();
+/** Cents to "$179.00". */
+export function money(cents) {
+  return '$' + (cents / 100).toFixed(2);
+}
+
+/** Cents to "$179" when the cents are zero, for headline figures. */
+export function moneyShort(cents) {
+  return cents % 100 === 0 ? '$' + cents / 100 : money(cents);
+}
+
+/** Whole percent off, from the two prices themselves. */
+export function percentOff(read) {
+  return Math.round(((read.usual - read.sale) / read.usual) * 100);
+}
+
+/** What the buyer keeps, in cents. */
+export function saving(read) {
+  return read.usual - read.sale;
+}
+
+/**
+ * An honest reading of the two prices, and nothing more: this board keeps no
+ * price history, so the signal grades the size of the cut, never a claim that
+ * the price is a record low.
+ */
+export function signalFor(read) {
+  const pct = percentOff(read);
+  if (pct >= 55) {
+    return { tier: 'deep', label: 'Deep cut', why: 'More than half off the usual price.' };
+  }
+  if (pct >= 35) {
+    return { tier: 'strong', label: 'Strong drop', why: 'A third or more off the usual price.' };
+  }
+  return { tier: 'thin', label: 'Thin', why: 'Under a third off: a fair price, not a rush.' };
+}
+
+/** The board's headline figures, all computed from the reads above. */
+export function boardStats() {
+  const count = reads.length;
+  const saved = reads.reduce((sum, read) => sum + saving(read), 0);
+  const pct = reads.reduce((sum, read) => sum + percentOff(read), 0) / count;
+  return {
+    count,
+    saved,
+    averagePercent: Math.round(pct),
+    stores: new Set(reads.map((read) => read.store)).size,
+    categories: new Set(reads.map((read) => read.category)).size,
+  };
+}
+
+/** Store names in board order, once each. */
+export function storeList() {
+  return [...new Set(reads.map((read) => read.store))];
+}
+
+/** Category names in board order, once each. */
+export function categoryList() {
+  return [...new Set(reads.map((read) => read.category))];
+}
+
+/** The read with this id, or undefined. */
+export function findRead(id) {
+  return reads.find((read) => read.id === id);
+}
+
+/** "27 Nov 2026, 17:35 UTC" from an ISO stamp. */
+export function readStamp(iso) {
+  const at = new Date(iso);
+  const day = at.getUTCDate();
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][at.getUTCMonth()];
+  const clock = String(at.getUTCHours()).padStart(2, '0') + ':' + String(at.getUTCMinutes()).padStart(2, '0');
+  return `${day} ${month} ${at.getUTCFullYear()}, ${clock} UTC`;
+}

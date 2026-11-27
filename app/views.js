@@ -1,165 +1,305 @@
-// HTML for every page, built from the deal data. Every value is escaped before it reaches the page.
+// Every piece of markup the site shows. Views take data and return strings;
+// nothing here touches the DOM, so the router can render whatever it is handed.
 
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import {
+  EDITION,
+  boardReadAt,
+  boardStats,
+  categoryList,
+  money,
+  moneyShort,
+  percentOff,
+  readStamp,
+  saving,
+  signalFor,
+  storeList,
+} from './data.js';
 
-const usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
-const off = (d) => Math.round((1 - d.price / d.was) * 100);
-const saved = (d) => Math.round(d.was - d.price);
+const esc = (value) =>
+  String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
-const when = (iso) =>
-  new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+const savingLabel = (read) => money(saving(read)) + ' off';
 
-const stats = (list) => {
-  const total = list.reduce((n, d) => n + saved(d), 0);
-  const avg = list.length === 0 ? 0 : Math.round(list.reduce((n, d) => n + off(d), 0) / list.length);
-  return [
-    { k: String(list.length), v: 'deals on the board' },
-    { k: `${avg}%`, v: 'average discount' },
-    { k: usd(total), v: 'saved if you bought all of it' },
+function signalPill(read) {
+  const signal = signalFor(read);
+  return `<span class="signal signal-${signal.tier}" title="${esc(signal.why)}">${esc(signal.label)}</span>`;
+}
+
+function stamp(read) {
+  return `<span class="stamp"><span class="stamp-dot" aria-hidden="true"></span>Read ${esc(readStamp(read.readAt))}</span>`;
+}
+
+/** Open block: what this board is, and the three figures taken from the data. */
+function lede() {
+  const stats = boardStats();
+  return `
+    <section class="lede">
+      <p class="kicker">${esc(EDITION)}</p>
+      <h1>Seven prices, read where they are sold.</h1>
+      <p class="standfirst">
+        No roundups, no “up to” figures, no borrowed list prices. Each deal below was opened on the
+        retailer's own search page and the price copied from what that page printed, with the minute it was
+        read beside it.
+      </p>
+      <dl class="figures">
+        <div class="figure">
+          <dt>Deals on the board</dt>
+          <dd>${stats.count}</dd>
+        </div>
+        <div class="figure">
+          <dt>Average cut</dt>
+          <dd>${stats.averagePercent}<span class="figure-unit">%</span></dd>
+        </div>
+        <div class="figure">
+          <dt>Saved across all ${stats.count}</dt>
+          <dd>${esc(moneyShort(stats.saved))}</dd>
+        </div>
+      </dl>
+      <p class="lede-note">
+        ${stats.stores} stores, ${stats.categories} categories, every price read at
+        <strong>${esc(readStamp(boardReadAt))}</strong>.
+      </p>
+    </section>`;
+}
+
+/** One chip group. The "all" chip is first and always present. */
+function chips(name, allLabel, values, current) {
+  const one = (value, label) =>
+    `<button class="chip${current === value ? ' chip-on' : ''}" type="button" data-filter="${name}" data-value="${esc(
+      value,
+    )}" aria-pressed="${current === value ? 'true' : 'false'}">${esc(label)}</button>`;
+  return `<div class="chip-row">${one('all', allLabel)}${values.map((value) => one(value, value)).join('')}</div>`;
+}
+
+function toolbar(state) {
+  return `
+    <section class="toolbar" aria-label="Find a deal">
+      <div class="search">
+        <label class="field-label" for="q">Search the board</label>
+        <input
+          id="q"
+          type="search"
+          name="q"
+          autocomplete="off"
+          placeholder="AirPods, vacuum, Kitchen, Walmart…"
+          value="${esc(state.q)}"
+        />
+      </div>
+      <div class="sort">
+        <label class="field-label" for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <option value="saving"${state.sort === 'saving' ? ' selected' : ''}>Biggest saving</option>
+          <option value="percent"${state.sort === 'percent' ? ' selected' : ''}>Biggest discount</option>
+          <option value="price"${state.sort === 'price' ? ' selected' : ''}>Lowest price</option>
+        </select>
+      </div>
+      <div class="filters">
+        <div class="filter">
+          <p class="field-label">Store</p>
+          ${chips('store', 'All stores', storeList(), state.store)}
+        </div>
+        <div class="filter">
+          <p class="field-label">Category</p>
+          ${chips('category', 'All categories', categoryList(), state.category)}
+        </div>
+        <div class="filter">
+          <p class="field-label">At least</p>
+          ${chips('floor', 'Any cut', ['25', '40', '55'], state.floor)}
+        </div>
+      </div>
+    </section>`;
+}
+
+/** One deal as a row of the board: rank, name, store, prices, verdict, stamp. */
+function row(read, rank) {
+  return `
+    <li class="row">
+      <span class="row-rank" aria-hidden="true">${rank}</span>
+      <div class="row-main">
+        <p class="row-store">${esc(read.store)} <span class="row-category">${esc(read.category)}</span></p>
+        <h2 class="row-name"><a href="#/deal/${esc(read.id)}">${esc(read.product)}</a></h2>
+        <p class="row-foot">
+          ${signalPill(read)}
+          <span class="keep">Keep ${esc(savingLabel(read))}</span>
+          ${stamp(read)}
+        </p>
+      </div>
+      <p class="row-price">
+        <span class="price">${esc(money(read.sale))}</span>
+        <s class="was">${esc(money(read.usual))}</s>
+        <span class="off">${percentOff(read)}% off</span>
+      </p>
+      <a class="row-open" href="#/deal/${esc(read.id)}">
+        <span class="row-open-label">Open the read</span>
+        <span class="row-open-mark" aria-hidden="true">→</span>
+      </a>
+    </li>`;
+}
+
+/** The board: lede, toolbar, a count line, and the rows. */
+export function boardView(state, rows) {
+  const list = rows.length
+    ? `<ol class="board">${rows.map((read, i) => row(read, i + 1)).join('')}</ol>`
+    : `<p class="empty">Nothing on the board matches that. <button class="link-button" type="button" data-clear="1">Clear the filters</button></p>`;
+  return `
+    ${lede()}
+    ${toolbar(state)}
+    <p class="count-line" id="count-line" role="status" aria-live="polite">${countLine(rows, state)}</p>
+    ${list}`;
+}
+
+/** "7 deals, biggest saving first" or "3 of 7 deals, lowest price first". */
+export function countLine(rows, state) {
+  const total = boardStats().count;
+  const order = { saving: 'biggest saving first', percent: 'biggest discount first', price: 'lowest price first' }[
+    state.sort
   ];
-};
-
-const card = (d) => `
-<article class="card">
-  <a class="card-link" href="#/deal/${encodeURIComponent(d.id)}">
-    <div class="card-top">
-      <span class="store">${esc(d.store)}</span>
-      <span class="badge">${off(d)}% off</span>
-    </div>
-    <h3>${esc(d.title)}</h3>
-    <p class="note">${esc(d.note)}</p>
-    <div class="prices">
-      <span class="now">${usd(d.price)}</span>
-      <s class="was">${usd(d.was)}</s>
-      <span class="save">save ${usd(saved(d))}</span>
-    </div>
-    <div class="card-foot">
-      <span class="tag">${esc(d.category)}</span>
-      <span class="stamp">listed ${when(d.checked)}</span>
-    </div>
-  </a>
-</article>`;
-
-export function board(list, state) {
-  const shown = list
-    .filter((d) => state.category === 'all' || d.category === state.category)
-    .filter((d) => state.store === 'all' || d.store === state.store)
-    .filter((d) => {
-      const q = state.query.trim().toLowerCase();
-      return q === '' || `${d.title} ${d.store} ${d.category} ${d.tags.join(' ')}`.toLowerCase().includes(q);
-    })
-    .sort((a, b) => {
-      if (state.sort === 'price') return a.price - b.price;
-      if (state.sort === 'saved') return saved(b) - saved(a);
-      if (state.sort === 'recent') return Date.parse(b.checked) - Date.parse(a.checked);
-      return off(b) - off(a);
-    });
-
-  const chips = ['all', ...new Set(list.map((d) => d.category))]
-    .map(
-      (c) =>
-        `<button class="chip${state.category === c ? ' is-on' : ''}" data-category="${esc(c)}">${
-          c === 'all' ? 'Everything' : esc(c)
-        }</button>`,
-    )
-    .join('');
-
-  const options = ['all', ...new Set(list.map((d) => d.store))]
-    .map((s) => `<option value="${esc(s)}"${state.store === s ? ' selected' : ''}>${s === 'all' ? 'All stores' : esc(s)}</option>`)
-    .join('');
-
-  return `
-<section class="hero">
-  <p class="kicker">Black Friday 2026 · prices re-read at the retailers ${when(list.map((d) => d.checked).sort().at(-1))}</p>
-  <h1>Deals worth the trip,<br><em>with the receipts.</em></h1>
-  <p class="lede">A short board, not a landfill. Every deal names the listing its price came from, what the thing usually costs, and the minute that listing was read.</p>
-  <div class="stats">
-    ${stats(list).map((s) => `<div class="stat"><strong>${s.k}</strong><span>${s.v}</span></div>`).join('')}
-  </div>
-</section>
-
-<section class="toolbar" aria-label="Filter the board">
-  <label class="search">
-    <span class="sr">Search deals</span>
-    <input type="search" placeholder="Search a product, a store, a tag…" value="${esc(state.query)}" data-search>
-  </label>
-  <div class="chips">${chips}</div>
-  <div class="selects">
-    <label><span class="sr">Store</span><select data-store>${options}</select></label>
-    <label><span class="sr">Sort</span>
-      <select data-sort>
-        <option value="off"${state.sort === 'off' ? ' selected' : ''}>Biggest discount</option>
-        <option value="saved"${state.sort === 'saved' ? ' selected' : ''}>Most money saved</option>
-        <option value="price"${state.sort === 'price' ? ' selected' : ''}>Lowest price</option>
-        <option value="recent"${state.sort === 'recent' ? ' selected' : ''}>Most recently checked</option>
-      </select>
-    </label>
-  </div>
-</section>
-
-<p class="count" aria-live="polite">${shown.length} of ${list.length} deals</p>
-<section class="grid" data-grid>${shown.length === 0 ? '<p class="empty">Nothing on the board matches that. Try another store or clear the search.</p>' : shown.map(card).join('')}</section>`;
+  const filtered = rows.length !== total;
+  const head = filtered ? `${rows.length} of ${total} deals` : `${total} deals`;
+  return `${head}, ${order}`;
 }
 
-export function deal(d, all) {
-  const similar = all.filter((x) => x.category === d.category && x.id !== d.id).slice(0, 3);
+/** One deal in full, with everything needed to act on it. */
+export function dealView(read, neighbours) {
+  const signal = signalFor(read);
+  const also = neighbours.length
+    ? `<section class="also">
+         <h2 class="also-title">Also read at ${esc(read.store)}</h2>
+         <ul class="also-list">
+           ${neighbours
+             .map(
+               (other) =>
+                 `<li><a href="#/deal/${esc(other.id)}">${esc(other.product)}</a><span class="also-price">${esc(
+                   money(other.sale),
+                 )}</span><span class="also-off">${percentOff(other)}% off</span></li>`,
+             )
+             .join('')}
+         </ul>
+       </section>`
+    : '';
   return `
-<p class="crumbs"><a href="#/">&larr; The board</a> <span>/</span> ${esc(d.category)}</p>
-<article class="detail">
-  <div class="detail-main">
-    <span class="store">${esc(d.store)}</span>
-    <h1>${esc(d.title)}</h1>
-    <p class="lede">${esc(d.note)}</p>
-    <div class="big-price">
-      <span class="now">${usd(d.price)}</span>
-      <s class="was">${usd(d.was)}</s>
-      <span class="badge">${off(d)}% off</span>
-    </div>
-    <a class="cta" href="${esc(d.url)}" rel="noopener noreferrer">Open the listing at ${esc(d.store)} <span aria-hidden="true">↗</span></a>
-    <p class="fine">Opens the retailer's own page. We take no commission on it.</p>
-  </div>
-  <aside class="receipt">
-    <h2>The receipt</h2>
-    <dl>
-      <dt>Sale price</dt><dd>${usd(d.price)}</dd>
-      <dt>Usual price</dt><dd>${usd(d.was)}</dd>
-      <dt>You save</dt><dd>${usd(saved(d))}</dd>
-      <dt>Price listed</dt><dd>${when(d.checked)}</dd>
-      <dt>Seen in</dt><dd>${esc(d.source)}</dd>
-      <dt>Category</dt><dd>${esc(d.category)}</dd>
-    </dl>
-    <p class="fine">If the listing no longer shows ${usd(d.price)}, the deal has gone. That is the whole risk of a one-day board.</p>
-  </aside>
-</article>
-${
-  similar.length === 0
-    ? ''
-    : `<section class="also"><h2>Also in ${esc(d.category)}</h2><div class="grid">${similar.map(card).join('')}</div></section>`
-}`;
+    <article class="deal">
+      <a class="back" href="#/"><span aria-hidden="true">←</span> Back to the board</a>
+      <p class="kicker">${esc(read.store)} <span class="kicker-cat">${esc(read.category)}</span></p>
+      <h1 class="deal-name">${esc(read.product)}</h1>
+      <div class="deal-prices">
+        <p class="deal-sale">${esc(money(read.sale))}</p>
+        <p class="deal-usual">usual price <s>${esc(money(read.usual))}</s></p>
+        <p class="deal-badges">
+          <span class="off">${percentOff(read)}% off</span>
+          ${signalPill(read)}
+        </p>
+        <p class="deal-keep">You keep <strong>${esc(money(saving(read)))}</strong> against the usual price.</p>
+      </div>
+      <a class="buy" href="${esc(read.link)}" rel="noopener noreferrer nofollow" target="_blank">
+        <span class="buy-label">Open ${esc(read.store)}'s search results</span>
+        <span class="buy-note">the store's own page, no affiliate tag</span>
+      </a>
+      <dl class="receipt">
+        <div class="receipt-row">
+          <dt>Where this price was read</dt>
+          <dd>${esc(read.seen)}</dd>
+        </div>
+        <div class="receipt-row">
+          <dt>Checked</dt>
+          <dd>${esc(readStamp(read.readAt))}</dd>
+        </div>
+        <div class="receipt-row">
+          <dt>Why it reads as ${esc(signal.label.toLowerCase())}</dt>
+          <dd>${esc(signal.why)} Prices move, so this holds only while the retailer shows it.</dd>
+        </div>
+        <div class="receipt-row">
+          <dt>Before you buy</dt>
+          <dd>${esc(read.note)}</dd>
+        </div>
+        <div class="receipt-row">
+          <dt>Address</dt>
+          <dd class="receipt-address">${esc(read.link)}</dd>
+        </div>
+      </dl>
+      ${also}
+    </article>`;
 }
 
-export function about() {
+/** How the board was made, in the reader's words. */
+export function methodView() {
+  const stats = boardStats();
   return `
-<p class="crumbs"><a href="#/">&larr; The board</a></p>
-<article class="prose">
-  <h1>How the board is built</h1>
-  <p>Most Black Friday "deals" are a price that never moved. This board is deliberately short, and every line on it has been through the same checks.</p>
-  <ol>
-    <li><strong>Every price has a named source.</strong> Each deal says where the price was seen and when it was read, so you can judge the claim instead of taking it on trust.</li>
-    <li><strong>The saving is measured against the real price.</strong> The usual price is what the item sells for the rest of the year, not a list price invented for the weekend.</li>
-    <li><strong>The usual price is the real one.</strong> A discount is measured against what the item sells for the rest of the year, not a list price invented for the weekend.</li>
-    <li><strong>The link goes to the retailer, not an affiliate redirect.</strong> No commission, no tracking hop: the URL is the store's own.</li>
-  </ol>
-  <h2>What we do not do</h2>
-  <p>No affiliate links, no sponsored placements, no "up to 90% off" headlines. If a deal stops being a deal, it comes off the board.</p>
-  <h2>A note on the prices</h2>
-  <p>Every price on the board was re-read from the retailer's own listing on 27 November 2026, and the stamp on each deal is that moment. Three deals had moved that day, two of them by $30 or more; one had stopped being a deal and was dropped; the rest held within a few cents. Treat the stamp as when the price was read, not a promise about this minute.</p>
-  <h2>What we cannot promise</h2>
-  <p>Stock and prices move by the minute on Black Friday. The stamp on each deal is the moment the price was read; between then and now, anything can change. Check the retailer before you buy.</p>
-</article>`;
+    <article class="method">
+      <a class="back" href="#/"><span aria-hidden="true">←</span> Back to the board</a>
+      <p class="kicker">Method</p>
+      <h1>How these ${stats.count} prices were found.</h1>
+      <p class="standfirst">
+        The board is short on purpose. A price only gets on it if it was read at the retailer that sells the
+        thing, in this same session as the rest, and it comes off when the retailer stops showing it.
+      </p>
+      <ol class="steps">
+        <li>
+          <h2>Search the retailer, not a roundup</h2>
+          <p>
+            Every deal starts on the store's own search page: ${stats.count} searches across ${stats.stores}
+            stores and ${stats.categories} categories. The price copied is the one printed against the
+            product on those results, never a figure from a deals blog and never a headline that says “up
+            to”.
+          </p>
+        </li>
+        <li>
+          <h2>Hold both numbers</h2>
+          <p>
+            Each record keeps the sale price and the usual price, so every percentage on this site is
+            arithmetic on two figures you can see, not a number the store supplied. The saving is the
+            difference between them, in dollars.
+          </p>
+        </li>
+        <li>
+          <h2>Stamp the read</h2>
+          <p>
+            The board was walked at <strong>${esc(readStamp(boardReadAt))}</strong>. Each row repeats that
+            stamp, and each deal page names the search page and the line on it the price came from, so you
+            can go and look at the same page.
+          </p>
+        </li>
+        <li>
+          <h2>Grade the cut, and claim nothing else</h2>
+          <p>
+            A deal is marked deep, strong or thin by how far the sale sits below the usual price. This board
+            keeps no price history, so it never calls anything a record low or a best ever. It tells you the
+            size of the cut and leaves the rest to the store.
+          </p>
+        </li>
+      </ol>
+      <section class="method-note">
+        <h2>What this board does not do</h2>
+        <p>
+          Prices move, and a fast one moves within the hour. A deal stays on this board only while the
+          retailer shows the price in its record, so check the store first: the store is the only page that
+          is current.
+        </p>
+        <p>
+          Links go to the retailer's search page rather than a product page, so you land on the store's own
+          listing for that model at whatever it now costs. That also means a link keeps working after a
+          product page is retired, and it carries no affiliate tag.
+        </p>
+        <p>
+          There are no coupons, membership prices or card offers here, because none of those were read at a
+          store in this session. What is here is what was seen.
+        </p>
+      </section>
+      <p class="back-line"><a href="#/">Back to the ${stats.count} reads</a></p>
+    </article>`;
 }
 
-export function missing() {
-  return `<article class="prose"><h1>Not on the board</h1><p>There is no deal at this address. <a href="#/">See what is on the board</a>.</p></article>`;
+/** An address that is not a view. */
+export function missingView(hash) {
+  return `
+    <article class="missing">
+      <a class="back" href="#/"><span aria-hidden="true">←</span> Back to the board</a>
+      <p class="kicker">Not on the board</p>
+      <h1>Nothing lives at that address.</h1>
+      <p class="standfirst">
+        The board holds ${boardStats().count} reads and one method page. This address
+        (<code>${esc(hash)}</code>) is neither.
+      </p>
+      <p><a class="buy" href="#/"><span class="buy-label">Back to the board</span></a></p>
+    </article>`;
 }

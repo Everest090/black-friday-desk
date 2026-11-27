@@ -1,10 +1,34 @@
 {
   "site": "http://127.0.0.1:8099/",
-  "browser": "Chromium via Playwright 1.65.1, deviceScaleFactor 1, JPEG quality 82",
+  "browser": "Chromium via Playwright 1.65.1, deviceScaleFactor 1, JPEG quality 84",
   "screenshots": [
-    { "file": "screenshots/1-board.jpg", "url": "#/", "viewport": "1280x800", "scrollY": 0, "shows": "the board's masthead, headline, live stats and filters" },
-    { "file": "screenshots/2-board-deals.jpg", "url": "#/", "viewport": "1280x800", "scrollY": 470, "shows": "the deal cards, prices, discount badges and check stamps" },
-    { "file": "screenshots/3-deal.jpg", "url": "#/deal/dyson-v9", "viewport": "1280x800", "scrollY": 0, "shows": "a deal page with the retailer link and the receipt panel" },
-    { "file": "screenshots/4-board-phone.jpg", "url": "#/", "viewport": "390x844", "scrollY": 520, "shows": "the board on a phone: search, chips, stacked cards" }
+    {
+      "file": "screenshots/1-board.jpg",
+      "url": "#/",
+      "viewport": "1280x800",
+      "scrollY": 0,
+      "shows": "the masthead, the headline, the three figures computed from the seven reads, and the search, sort and filter controls"
+    },
+    {
+      "file": "screenshots/2-board-deals.jpg",
+      "url": "#/",
+      "viewport": "1280x800",
+      "scrollY": 640,
+      "shows": "the board itself: each row's product, store, sale price, usual price, percent off, cut signal and the stamp of when it was read"
+    },
+    {
+      "file": "screenshots/3-deal.jpg",
+      "url": "#/deal/dyson-v9",
+      "viewport": "1280x800",
+      "scrollY": 0,
+      "shows": "one deal in full: both prices, the saving, the retailer's search link, where the price was read, when, and why it reads as a deep cut"
+    },
+    {
+      "file": "screenshots/4-board-phone.jpg",
+      "url": "#/",
+      "viewport": "390x844",
+      "scrollY": 452,
+      "shows": "the board at phone width: the search field, the chip filters and the first two deal rows stacked"
+    }
   ]
 }
