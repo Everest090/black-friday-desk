@@ -4,15 +4,15 @@
 [![rank](https://make.fun/badge/black-friday-deal-finder-01/Everest090/black-friday-desk/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 [![reward](https://make.fun/badge/black-friday-deal-finder-01/Everest090/black-friday-desk/reward.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 
-A short, sourced board of Black Friday deals rather than another endless list. Seven deals, and every one shows the sale price, the usual price, the money saved, the retailer's own search page, and the minute its price was read. The whole board was read at **27 November 2026, 17:35 UTC**.
+A short, sourced board of Black Friday deals rather than another endless list. Four deals, and every one shows the sale price, the usual price, the money saved, the product's own page at the retailer, and the minute its price was read. The whole board was read at **27 November 2026, 18:50 UTC**.
 
 ## Why it is different
 
 Most deal sites optimise for volume and affiliate clicks. This one optimises for being right:
 
 - **Every price was read at the retailer.** No "up to" figures, no roundups passed off as listings, no invented list prices.
-- **Every deal carries a receipt**: the usual price, the saving, the line on the retailer's search page the price came from, and the time of the read.
-- **No affiliate tags and no sponsored placements.** The outbound link opens the store's own search results, so it keeps working when a product page is retired.
+- **Every deal carries a receipt**: the usual price, the saving, the line on the product page the price came from, and the time of the read.
+- **No affiliate tags and no sponsored placements.** The outbound link opens the product's own page at the store, the one the price was read from.
 - **An honest signal, and nothing beyond it.** Each deal is marked deep, strong or thin by how far the sale sits below the usual price. The board keeps no price history, so it never claims a record low.
 - **Filters that match how people shop**: search over product, store, category and note; store chips, category chips, a discount floor; and sorting by biggest saving, biggest discount or lowest price.
 

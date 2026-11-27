@@ -35,10 +35,10 @@ function lede() {
   return `
     <section class="lede">
       <p class="kicker">${esc(EDITION)}</p>
-      <h1>Seven prices, read where they are sold.</h1>
+      <h1>${stats.count} prices, read where they are sold.</h1>
       <p class="standfirst">
         No roundups, no “up to” figures, no borrowed list prices. Each deal below was opened on the
-        retailer's own search page and the price copied from what that page printed, with the minute it was
+        product's own page at the retailer and the price copied from what that page printed, with the minute it was
         read beside it.
       </p>
       <dl class="figures">
@@ -56,7 +56,8 @@ function lede() {
         </div>
       </dl>
       <p class="lede-note">
-        ${stats.stores} stores, ${stats.categories} categories, every price read at
+        ${stats.stores} ${stats.stores === 1 ? 'store' : 'stores'}, ${stats.categories}
+        ${stats.categories === 1 ? 'category' : 'categories'}, every price read at
         <strong>${esc(readStamp(boardReadAt))}</strong>.
       </p>
     </section>`;
@@ -81,7 +82,7 @@ function toolbar(state) {
           type="search"
           name="q"
           autocomplete="off"
-          placeholder="AirPods, vacuum, Kitchen, Walmart…"
+          placeholder="headphones, vacuum, kitchen…"
           value="${esc(state.q)}"
         />
       </div>
@@ -192,7 +193,7 @@ export function dealView(read, neighbours) {
         <p class="deal-keep">You keep <strong>${esc(money(saving(read)))}</strong> against the usual price.</p>
       </div>
       <a class="buy" href="${esc(read.link)}" rel="noopener noreferrer nofollow" target="_blank">
-        <span class="buy-label">Open ${esc(read.store)}'s search results</span>
+        <span class="buy-label">Open the product page on ${esc(read.store)}</span>
         <span class="buy-note">the store's own page, no affiliate tag</span>
       </a>
       <dl class="receipt">
@@ -205,7 +206,7 @@ export function dealView(read, neighbours) {
           <dd>${esc(readStamp(read.readAt))}</dd>
         </div>
         <div class="receipt-row">
-          <dt>Why this reads as a ${esc(signal.label.toLowerCase())}</dt>
+          <dt>Why this reads ${signal.label === 'Thin' ? 'thin' : 'as a ' + esc(signal.label.toLowerCase())}</dt>
           <dd>${esc(signal.why)} Prices move, so this holds only while the retailer shows it.</dd>
         </div>
         <div class="receipt-row">
@@ -238,10 +239,11 @@ export function methodView() {
         <li>
           <h2>Search the retailer, not a roundup</h2>
           <p>
-            Every deal starts on the store's own search page: ${stats.count} searches across ${stats.stores}
-            stores and ${stats.categories} categories. The price copied is the one printed against the
-            product on those results, never a figure from a deals blog and never a headline that says “up
-            to”.
+            Every deal starts on the product's own page at the store: ${stats.count} pages across
+            ${stats.stores} ${stats.stores === 1 ? 'store' : 'stores'} and ${stats.categories}
+            ${stats.categories === 1 ? 'category' : 'categories'}. The price copied is the one the page
+            charged beside the list price it printed, never a figure from a deals blog and never a
+            headline that says “up to”.
           </p>
         </li>
         <li>
@@ -256,7 +258,7 @@ export function methodView() {
           <h2>Stamp the read</h2>
           <p>
             The board was walked at <strong>${esc(readStamp(boardReadAt))}</strong>. Each row repeats that
-            stamp, and each deal page names the search page and the line on it the price came from, so you
+            stamp, and each deal page names the page and the line on it both prices came from, so you
             can go and look at the same page.
           </p>
         </li>
@@ -277,9 +279,8 @@ export function methodView() {
           is current.
         </p>
         <p>
-          Links go to the retailer's search page rather than a product page, so you land on the store's own
-          listing for that model at whatever it now costs. That also means a link keeps working after a
-          product page is retired, and it carries no affiliate tag.
+          Links go straight to the product's own page at the retailer, so you land on the listing the price
+          was read from, at whatever it now costs. No link carries an affiliate tag.
         </p>
         <p>
           There are no coupons, membership prices or card offers here, because none of those were read at a

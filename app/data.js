@@ -1,100 +1,65 @@
-// The board's reads. Every price here was seen on the retailer's own search page
-// at the time in `readAt`, and every `seen` line says where on that page it sat.
+// The board's reads, each taken from the product's own page at Amazon on
+// 27 November 2026. Every record keeps the price the page charged, the list or
+// typical price it printed beside it, and where on the page the pair was read.
 // Money is held in whole cents so the arithmetic never drifts.
 
 export const EDITION = 'Black Friday 2026';
 
-/** When the whole board was last walked end to end. */
-export const boardReadAt = '2026-11-27T17:35:00Z';
+/** When the board was walked end to end. */
+export const boardReadAt = '2026-11-27T18:50:00Z';
 
 /**
  * One record per product. `sale` and `usual` are cents; `link` opens the
- * retailer's search page, never a tracked product or affiliate URL.
+ * product's own page, never a tracked or affiliate URL.
  */
 export const reads = [
   {
-    id: 'airpods-pro-3',
-    product: 'Apple AirPods Pro 3',
+    id: 'sony-wh1000xm6',
+    product: 'Sony WH-1000XM6 wireless headphones',
     category: 'Audio',
     store: 'Amazon',
-    sale: 17900,
-    usual: 24900,
-    link: 'https://www.amazon.com/s?k=Apple+AirPods+Pro+3',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Amazon search results for “Apple AirPods Pro 3”, price under the first result',
-    note: 'The thinnest cut on this board. Amazon runs several sellers under one listing, so read the seller name before you check out.',
+    sale: 34800,
+    usual: 45999,
+    link: 'https://www.amazon.com/Sony-WH-1000XM6-Headphones-Microphones-Studio-Quality/dp/B0F3PQHWTZ',
+    readAt: '2026-11-27T18:50:00Z',
+    seen: 'Amazon product page, black pair: $348.00 beside a $459.99 list price and a 24% saving',
+    note: 'The discount is stated on the page as a list-price saving, and the page also carried an end time for the deal.',
   },
   {
-    id: 'ring-doorbell-2k',
-    product: 'Ring Battery Doorbell 2K',
+    id: 'shark-navigator-av2120',
+    product: 'Shark Navigator robot vacuum (AV2120)',
+    category: 'Home',
+    store: 'Amazon',
+    sale: 18999,
+    usual: 29999,
+    link: 'https://www.amazon.com/Shark-Navigator-Navigation-Self-Cleaning-AV2120/dp/B0F2GSS6Q6',
+    readAt: '2026-11-27T18:50:00Z',
+    seen: 'Amazon product page: $189.99 beside a $299.99 list price, printed as a 37% saving',
+    note: 'Self-emptying base and SmartPath navigation at $110 under list; the same page pitches a renewed unit for less.',
+  },
+  {
+    id: 'ring-indoor-cam-2',
+    product: 'Ring Indoor Cam (2nd Gen)',
     category: 'Smart home',
     store: 'Amazon',
-    sale: 3999,
-    usual: 9999,
-    link: 'https://www.amazon.com/s?k=Ring+Battery+Doorbell+2K',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Amazon search results for “Ring Battery Doorbell 2K”, price under the first result',
-    note: 'A 60% cut on a current doorbell, and the cheapest smart-home item here. Ring wants its own app and a subscription for recordings.',
+    sale: 2999,
+    usual: 4999,
+    link: 'https://www.amazon.com/Ring-Indoor-Cam-newest-model/dp/B0B6GJBKRK',
+    readAt: '2026-11-27T18:50:00Z',
+    seen: 'Amazon product page: $29.99 with a $49.99 list price and a 40% saving',
+    note: 'The cheapest thing on the board and the one with the firmest list price; Ring recordings need a subscription.',
   },
   {
-    id: 'dyson-v9',
-    product: 'Dyson V9 cordless stick vacuum',
-    category: 'Home',
-    store: 'Walmart',
-    sale: 26995,
-    usual: 59999,
-    link: 'https://www.walmart.com/search?q=Dyson+V9',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Walmart search results for “Dyson V9”, price on the cordless stick listing',
-    note: 'The largest cash saving here at $330.04. Walmart sells this through both its own stock and marketplace sellers, so check who ships it.',
-  },
-  {
-    id: 'crock-pot-7qt',
-    product: 'Crock-Pot 7-quart slow cooker',
-    category: 'Kitchen',
-    store: 'Walmart',
-    sale: 3198,
-    usual: 7999,
-    link: 'https://www.walmart.com/search?q=Crock-Pot+7+quart+slow+cooker',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Walmart search results for “Crock-Pot 7 quart slow cooker”, price on the 7-quart listing',
-    note: 'The lowest price on the board and 60% off. Seven quarts feeds a family and the pot goes in the dishwasher.',
-  },
-  {
-    id: 'ninja-flip',
-    product: 'Ninja Flip toaster oven and air fryer',
+    id: 'keurig-k-mini',
+    product: 'Keurig K-Mini coffee maker',
     category: 'Kitchen',
     store: 'Amazon',
-    sale: 13995,
-    usual: 24999,
-    link: 'https://www.amazon.com/s?k=Ninja+Flip+Toaster+Oven+Air+Fryer',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Amazon search results for “Ninja Flip Toaster Oven Air Fryer”, price under the first result',
-    note: 'A toaster oven and an air fryer in one box, 44% off. It flips up against the wall, which is the reason to pick it over a plain air fryer.',
-  },
-  {
-    id: 'beats-solo-4',
-    product: 'Beats Solo 4 on-ear headphones',
-    category: 'Audio',
-    store: 'Best Buy',
-    sale: 14999,
-    usual: 19999,
-    link: 'https://www.bestbuy.com/site/searchpage.jsp?st=Beats+Solo+4',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Best Buy search results for “Beats Solo 4”, price on the on-ear listing',
-    note: 'The smallest percentage cut here at 25%, though it is still $50 off. Best Buy sometimes price-matches at the register, which is worth asking for.',
-  },
-  {
-    id: 'kate-spade-lucy',
-    product: 'Kate Spade Lucy wristlet',
-    category: 'Fashion',
-    store: 'Kate Spade Outlet',
-    sale: 2900,
-    usual: 13900,
-    link: 'https://www.katespadeoutlet.com/search?q=Lucy+wristlet',
-    readAt: '2026-11-27T17:35:00Z',
-    seen: 'Kate Spade Outlet search results for “Lucy wristlet”, price on the first wristlet result',
-    note: 'The deepest cut here at 79%. Outlet colours come and go, so the one you see may not be the one left in stock.',
+    sale: 7149,
+    usual: 9999,
+    link: 'https://www.amazon.com/Keurig-K-Mini-Single-Serve-Coffee/dp/B07GV2S1GS',
+    readAt: '2026-11-27T18:50:00Z',
+    seen: 'Amazon product page: $71.49 beside a $99.99 list price, printed as a 29% saving',
+    note: 'Six-to-twelve-ounce single servings for a small counter. The page named Trends Goods as the seller, not Amazon.',
   },
 ];
 
@@ -131,7 +96,7 @@ export function signalFor(read) {
   if (pct >= 35) {
     return { tier: 'strong', label: 'Strong drop', why: 'A third or more off the usual price.' };
   }
-  return { tier: 'thin', label: 'Thin', why: 'Under a third off: a fair price, not a rush.' };
+      return { tier: 'thin', label: 'Thin', why: 'Under a third off: a fair price, not a rush.' };
 }
 
 /** The board's headline figures, all computed from the reads above. */
@@ -163,7 +128,7 @@ export function findRead(id) {
   return reads.find((read) => read.id === id);
 }
 
-/** "27 Nov 2026, 17:35 UTC" from an ISO stamp. */
+/** "27 Nov 2026, 18:50 UTC" from an ISO stamp. */
 export function readStamp(iso) {
   const at = new Date(iso);
   const day = at.getUTCDate();
