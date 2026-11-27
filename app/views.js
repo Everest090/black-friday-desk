@@ -205,7 +205,7 @@ export function dealView(read, neighbours) {
           <dd>${esc(readStamp(read.readAt))}</dd>
         </div>
         <div class="receipt-row">
-          <dt>Why it reads as ${esc(signal.label.toLowerCase())}</dt>
+          <dt>Why this reads as a ${esc(signal.label.toLowerCase())}</dt>
           <dd>${esc(signal.why)} Prices move, so this holds only while the retailer shows it.</dd>
         </div>
         <div class="receipt-row">
@@ -231,7 +231,8 @@ export function methodView() {
       <h1>How these ${stats.count} prices were found.</h1>
       <p class="standfirst">
         The board is short on purpose. A price only gets on it if it was read at the retailer that sells the
-        thing, in this same session as the rest, and it comes off when the retailer stops showing it.
+        thing, in the same pass as the rest on 27 November 2026, and it comes off when the retailer stops
+        showing it.
       </p>
       <ol class="steps">
         <li>
@@ -282,7 +283,7 @@ export function methodView() {
         </p>
         <p>
           There are no coupons, membership prices or card offers here, because none of those were read at a
-          store in this session. What is here is what was seen.
+          store in that pass. What is here is what was seen.
         </p>
       </section>
       <p class="back-line"><a href="#/">Back to the ${stats.count} reads</a></p>
