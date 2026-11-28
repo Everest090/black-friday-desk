@@ -23,16 +23,20 @@ const bundlePath = path.join(repo, 'transcripts.tar.gz');
 const input = args.find((a) => !a.startsWith('--'));
 
 let text;
-if (!input || input === '-') {
+if (!input) {
+  const fallback = path.join(repo, '.kitlab', 'superbot-system-prompt.txt');
+  text = fs.readFileSync(fs.existsSync(fallback) ? fallback : 0, 'utf8');
+} else if (input === '-') {
   text = fs.readFileSync(0, 'utf8');
 } else {
   text = fs.readFileSync(path.resolve(repo, input), 'utf8');
 }
 
-// Keep the first fenced block when there is one; otherwise take the text as-is.
-const fence = text.match(/```[^\n]*\n([\s\S]*?)```/);
-if (fence) text = fence[1];
-text = text.trim() + '\n';
+// Unwrap only a reply that is entirely one fenced block; a raw prompt that
+// contains fence examples (superbot-embed, ts) must stay whole.
+const trimmed = text.trim();
+const outer = trimmed.match(/^```[^\n]*\n([\s\S]*?)\n```$/);
+text = (outer ? outer[1] : trimmed) + '\n';
 
 if (text.length < 200) {
   console.error(`refusing: extracted prompt is only ${text.length} chars — send the full reply`);
