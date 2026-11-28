@@ -1,12 +1,12 @@
 // The board's reads, each taken from the product's own page at Amazon on
-// 27 November 2026. Every record keeps the price the page charged, the list or
+// 28 November 2026. Every record keeps the price the page charged, the list or
 // typical price it printed beside it, and where on the page the pair was read.
 // Money is held in whole cents so the arithmetic never drifts.
 
 export const EDITION = 'Black Friday 2026';
 
 /** When the board was walked end to end. */
-export const boardReadAt = '2026-11-27T18:50:00Z';
+export const boardReadAt = '2026-11-28T00:24:00Z';
 
 /**
  * One record per product. `sale` and `usual` are cents; `link` opens the
@@ -21,7 +21,7 @@ export const reads = [
     sale: 34800,
     usual: 45999,
     link: 'https://www.amazon.com/Sony-WH-1000XM6-Headphones-Microphones-Studio-Quality/dp/B0F3PQHWTZ',
-    readAt: '2026-11-27T18:50:00Z',
+    readAt: '2026-11-28T00:24:00Z',
     seen: 'Amazon product page, black pair: $348.00 beside a $459.99 list price and a 24% saving',
     note: 'The discount is stated on the page as a list-price saving, and the page also carried an end time for the deal.',
   },
@@ -30,11 +30,11 @@ export const reads = [
     product: 'Shark Navigator robot vacuum (AV2120)',
     category: 'Home',
     store: 'Amazon',
-    sale: 18999,
+    sale: 15999,
     usual: 29999,
     link: 'https://www.amazon.com/Shark-Navigator-Navigation-Self-Cleaning-AV2120/dp/B0F2GSS6Q6',
-    readAt: '2026-11-27T18:50:00Z',
-    seen: 'Amazon product page: $189.99 beside a $299.99 list price, printed as a 37% saving',
+    readAt: '2026-11-28T00:24:00Z',
+    seen: 'Amazon product page: $159.99 beside a $299.99 typical price, printed as a 47% saving',
     note: 'Self-emptying base and SmartPath navigation at $110 under list; the same page pitches a renewed unit for less.',
   },
   {
@@ -42,11 +42,11 @@ export const reads = [
     product: 'Ring Indoor Cam (2nd Gen)',
     category: 'Smart home',
     store: 'Amazon',
-    sale: 2999,
+    sale: 2499,
     usual: 4999,
     link: 'https://www.amazon.com/Ring-Indoor-Cam-newest-model/dp/B0B6GJBKRK',
-    readAt: '2026-11-27T18:50:00Z',
-    seen: 'Amazon product page: $29.99 with a $49.99 list price and a 40% saving',
+    readAt: '2026-11-28T00:24:00Z',
+    seen: 'Amazon product page: $24.99 with a $49.99 list price and a 50% saving',
     note: 'The cheapest thing on the board and the one with the firmest list price; Ring recordings need a subscription.',
   },
   {
@@ -54,12 +54,12 @@ export const reads = [
     product: 'Keurig K-Mini coffee maker',
     category: 'Kitchen',
     store: 'Amazon',
-    sale: 7149,
+    sale: 6320,
     usual: 9999,
     link: 'https://www.amazon.com/Keurig-K-Mini-Single-Serve-Coffee/dp/B07GV2S1GS',
-    readAt: '2026-11-27T18:50:00Z',
-    seen: 'Amazon product page: $71.49 beside a $99.99 list price, printed as a 29% saving',
-    note: 'Six-to-twelve-ounce single servings for a small counter. The page named Trends Goods as the seller, not Amazon.',
+    readAt: '2026-11-28T00:24:00Z',
+    seen: 'Amazon product page: $63.20 beside a $99.99 list price, printed as a 37% saving',
+    note: 'Six-to-twelve-ounce single servings for a small counter. The page now names Amazon.com as the seller.',
   },
 ];
 
