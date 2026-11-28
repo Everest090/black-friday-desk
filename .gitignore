@@ -6,3 +6,4 @@ transcripts.tar.gz
 # pasted system prompt and its dry-run twin
 .kitlab/superbot-system-prompt.md
 .kitlab/.dry-run-prompt.md
+.kitlab/superbot-system-prompt.txt
